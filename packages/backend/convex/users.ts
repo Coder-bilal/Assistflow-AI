@@ -1,6 +1,6 @@
-import { query, mutation } from "./_generated/server";
+import { queryWithSentry, mutationWithSentry } from "./lib/withSentry";
 
-export const getMany = query({
+export const getMany = queryWithSentry("users.getMany", {
   args: {},
   handler: async (ctx) => {
     const users = await ctx.db.query("users").collect();
@@ -9,7 +9,7 @@ export const getMany = query({
   },
 });
 
-export const add = mutation({
+export const add = mutationWithSentry("users.add", {
   args: {},
   handler: async (ctx) => {
     const identity = await ctx.auth.getUserIdentity();
