@@ -36,7 +36,8 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       formatters={{
-        formatMonthDropdown: (date) =>
+        formatMonthDropdown: (date, dateLib) =>
+          dateLib?.format(date, "LLL") ??
           date.toLocaleString("default", { month: "short" }),
         ...formatters,
       }}
