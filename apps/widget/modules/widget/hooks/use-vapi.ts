@@ -12,7 +12,8 @@ export const useVapi = () => {
   const [isConnecting, setIsConnecting] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
-  const isCancelledRef = useRef(false);
+  const attemptIdRef = useRef(0);
+  const isSettlingRef = useRef(false);
 
   useEffect(() => {
     // Only for testing the Vapi API, otherwise customers will provide their own API keys
@@ -57,32 +58,41 @@ export const useVapi = () => {
     });
 
     return () => {
-      isCancelledRef.current = true;
+      attemptIdRef.current += 1;
       vapiInstance?.stop();
     }
   }, []);
 
   const startCall = () => {
-    if (isConnected || isConnecting || !vapi) {
+    if (isConnected || isConnecting || isSettlingRef.current || !vapi) {
       return;
     }
 
-    isCancelledRef.current = false;
+    const attemptId = ++attemptIdRef.current;
+    isSettlingRef.current = true;
     setIsConnecting(true);
 
     // Only for testing the Vapi API, otherwise customers will provide their own Assistant IDs
-    void vapi.start(process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!).then(() => {
-      if (isCancelledRef.current) {
-        vapi.stop();
-        setIsConnected(false);
-        setIsConnecting(false);
-        setIsSpeaking(false);
-      }
-    });
+    void vapi
+      .start(process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!)
+      .then(() => {
+        if (attemptId !== attemptIdRef.current) {
+          vapi.stop();
+          setIsConnected(false);
+          setIsConnecting(false);
+          setIsSpeaking(false);
+        }
+      })
+      .finally(() => {
+        if (attemptId === attemptIdRef.current) {
+          isSettlingRef.current = false;
+        }
+      });
   }
 
   const endCall = () => {
-    isCancelledRef.current = true;
+    attemptIdRef.current += 1;
+    isSettlingRef.current = false;
     setIsConnecting(false);
     if (vapi) {
       vapi.stop();
