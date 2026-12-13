@@ -84,15 +84,12 @@ export const useVapi = () => {
         }
       })
       .finally(() => {
-        if (attemptId === attemptIdRef.current) {
-          isSettlingRef.current = false;
-        }
+        isSettlingRef.current = false;
       });
   }
 
   const endCall = () => {
     attemptIdRef.current += 1;
-    isSettlingRef.current = false;
     setIsConnecting(false);
     if (vapi) {
       vapi.stop();
