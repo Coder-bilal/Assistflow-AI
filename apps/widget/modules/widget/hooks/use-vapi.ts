@@ -1,5 +1,5 @@
 import Vapi from "@vapi-ai/web";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface TranscriptMessage {
   role: "user" | "assistant";
@@ -12,6 +12,7 @@ export const useVapi = () => {
   const [isConnecting, setIsConnecting] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
+  const isCancelledRef = useRef(false);
 
   useEffect(() => {
     // Only for testing the Vapi API, otherwise customers will provide their own API keys
@@ -56,20 +57,33 @@ export const useVapi = () => {
     });
 
     return () => {
+      isCancelledRef.current = true;
       vapiInstance?.stop();
     }
   }, []);
 
   const startCall = () => {
+    if (isConnected || isConnecting || !vapi) {
+      return;
+    }
+
+    isCancelledRef.current = false;
     setIsConnecting(true);
 
-    if (vapi) {
     // Only for testing the Vapi API, otherwise customers will provide their own Assistant IDs
-      vapi.start(process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!);
-    }
+    void vapi.start(process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!).then(() => {
+      if (isCancelledRef.current) {
+        vapi.stop();
+        setIsConnected(false);
+        setIsConnecting(false);
+        setIsSpeaking(false);
+      }
+    });
   }
 
   const endCall = () => {
+    isCancelledRef.current = true;
+    setIsConnecting(false);
     if (vapi) {
       vapi.stop();
     }
