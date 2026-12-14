@@ -24,6 +24,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@workspace/ui/components/sidebar";
 import { cn } from "@workspace/ui/lib/utils";
 
@@ -68,6 +69,7 @@ const accountItems = [
 
 export const DashboardSidebar = () => {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
 
   const isActive = (url: string) => {
     if (url === "/") {
@@ -113,9 +115,12 @@ export const DashboardSidebar = () => {
                   <SidebarMenuButton
                     asChild
                     isActive={isActive(item.url)}
+                    className={cn(
+                      isActive(item.url) && "bg-gradient-to-b from-[#0b63f3] to-[#084ec2]! text-sidebar-primary-foreground! hover:to-[#084ec2]/90!"
+                    )}
                     tooltip={item.title}
                   >
-                    <Link href={item.url}>
+                    <Link href={item.url} onClick={() => setOpenMobile(false)}>
                       <item.icon className="size-4" />
                       <span>{item.title}</span>
                     </Link>
@@ -136,9 +141,12 @@ export const DashboardSidebar = () => {
                   <SidebarMenuButton
                     asChild
                     isActive={isActive(item.url)}
+                    className={cn(
+                      isActive(item.url) && "bg-gradient-to-b from-[#0b63f3] to-[#084ec2]! text-sidebar-primary-foreground! hover:to-[#084ec2]/90!"
+                    )}
                     tooltip={item.title}
                   >
-                    <Link href={item.url}>
+                    <Link href={item.url} onClick={() => setOpenMobile(false)}>
                       <item.icon className="size-4" />
                       <span>{item.title}</span>
                     </Link>
@@ -159,9 +167,12 @@ export const DashboardSidebar = () => {
                   <SidebarMenuButton
                     asChild
                     isActive={isActive(item.url)}
+                    className={cn(
+                      isActive(item.url) && "bg-gradient-to-b from-[#0b63f3] to-[#084ec2]! text-sidebar-primary-foreground! hover:to-[#084ec2]/90!"
+                    )}
                     tooltip={item.title}
                   >
-                    <Link href={item.url}>
+                    <Link href={item.url} onClick={() => setOpenMobile(false)}>
                       <item.icon className="size-4" />
                       <span>{item.title}</span>
                     </Link>
