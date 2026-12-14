@@ -13,6 +13,9 @@ import type {
   FilterApi,
   FunctionReference,
 } from "convex/server";
+import type * as lib_withSentry from "../lib/withSentry.js";
+import type * as lib_withSentryNode from "../lib/withSentryNode.js";
+import type * as sentry from "../sentry.js";
 import type * as users from "../users.js";
 
 /**
@@ -24,6 +27,9 @@ import type * as users from "../users.js";
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  "lib/withSentry": typeof lib_withSentry;
+  "lib/withSentryNode": typeof lib_withSentryNode;
+  sentry: typeof sentry;
   users: typeof users;
 }>;
 export declare const api: FilterApi<
