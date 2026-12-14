@@ -13,6 +13,7 @@ export const useVapi = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
   const attemptIdRef = useRef(0);
+  const isStartingRef = useRef(false);
   const isSettlingRef = useRef(false);
   const teardownPromiseRef = useRef<Promise<void> | null>(null);
 
@@ -82,12 +83,18 @@ export const useVapi = () => {
   }, []);
 
   const startCall = () => {
-    if (isConnected || isConnecting || isSettlingRef.current || !vapi) {
+    if (
+      isConnected ||
+      isConnecting ||
+      isStartingRef.current ||
+      isSettlingRef.current ||
+      !vapi
+    ) {
       return;
     }
 
     const attemptId = ++attemptIdRef.current;
-    isSettlingRef.current = true;
+    isStartingRef.current = true;
     setIsConnecting(true);
 
     // Only for testing the Vapi API, otherwise customers will provide their own Assistant IDs
@@ -95,24 +102,22 @@ export const useVapi = () => {
       .start(process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!)
       .then(async () => {
         if (attemptId !== attemptIdRef.current) {
-          if (!teardownPromiseRef.current) {
-            teardownPromiseRef.current = Promise.resolve(vapi.stop())
-              .catch(() => {})
-              .finally(() => {
-                teardownPromiseRef.current = null;
-              });
+          if (teardownPromiseRef.current) {
+            await teardownPromiseRef.current;
           }
-          await teardownPromiseRef.current;
-          setIsConnected(false);
-          setIsConnecting(false);
-          setIsSpeaking(false);
+          await Promise.resolve(vapi.stop()).catch(() => {});
+          if (attemptId === attemptIdRef.current) {
+            setIsConnected(false);
+            setIsConnecting(false);
+            setIsSpeaking(false);
+          }
         }
       })
       .finally(async () => {
         if (teardownPromiseRef.current) {
           await teardownPromiseRef.current;
         }
-        isSettlingRef.current = false;
+        isStartingRef.current = false;
       });
   }
 
