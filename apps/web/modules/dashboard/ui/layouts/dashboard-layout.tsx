@@ -1,7 +1,7 @@
 import { AuthGuard } from "@/modules/auth/ui/components/auth-guard"
 import { OrganizationGuard } from "@/modules/auth/ui/components/organization-guard"
 import { DashboardSidebar } from "@/modules/dashboard/ui/components/dashboard-sidebar";
-import { SidebarProvider } from "@workspace/ui/components/sidebar";
+import { SidebarProvider, SidebarTrigger } from "@workspace/ui/components/sidebar";
 import { cookies } from "next/headers";
 
 export const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {
@@ -14,6 +14,9 @@ export const DashboardLayout = async ({ children }: { children: React.ReactNode 
         <SidebarProvider defaultOpen={defaultOpen}>
           <DashboardSidebar />
           <main className="flex flex-1 flex-col">
+            <header className="flex h-12 items-center px-2 md:hidden">
+              <SidebarTrigger />
+            </header>
             {children}
           </main>
         </SidebarProvider>
