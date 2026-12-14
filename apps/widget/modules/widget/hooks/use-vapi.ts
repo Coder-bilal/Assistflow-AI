@@ -14,6 +14,7 @@ export const useVapi = () => {
   const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
   const attemptIdRef = useRef(0);
   const isSettlingRef = useRef(false);
+  const teardownPromiseRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     // Only for testing the Vapi API, otherwise customers will provide their own API keys
@@ -57,9 +58,26 @@ export const useVapi = () => {
       }
     });
 
+    const stopSafely = (instance: Vapi) => {
+      if (teardownPromiseRef.current) {
+        return teardownPromiseRef.current;
+      }
+
+      isSettlingRef.current = true;
+      const teardown = Promise.resolve(instance.stop())
+        .catch(() => {})
+        .finally(() => {
+          teardownPromiseRef.current = null;
+          isSettlingRef.current = false;
+        });
+
+      teardownPromiseRef.current = teardown;
+      return teardown;
+    };
+
     return () => {
       attemptIdRef.current += 1;
-      vapiInstance?.stop();
+      void stopSafely(vapiInstance);
     }
   }, []);
 
@@ -75,15 +93,25 @@ export const useVapi = () => {
     // Only for testing the Vapi API, otherwise customers will provide their own Assistant IDs
     void vapi
       .start(process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!)
-      .then(() => {
+      .then(async () => {
         if (attemptId !== attemptIdRef.current) {
-          vapi.stop();
+          if (!teardownPromiseRef.current) {
+            teardownPromiseRef.current = Promise.resolve(vapi.stop())
+              .catch(() => {})
+              .finally(() => {
+                teardownPromiseRef.current = null;
+              });
+          }
+          await teardownPromiseRef.current;
           setIsConnected(false);
           setIsConnecting(false);
           setIsSpeaking(false);
         }
       })
-      .finally(() => {
+      .finally(async () => {
+        if (teardownPromiseRef.current) {
+          await teardownPromiseRef.current;
+        }
         isSettlingRef.current = false;
       });
   }
@@ -92,7 +120,15 @@ export const useVapi = () => {
     attemptIdRef.current += 1;
     setIsConnecting(false);
     if (vapi) {
-      vapi.stop();
+      isSettlingRef.current = true;
+      if (!teardownPromiseRef.current) {
+        teardownPromiseRef.current = Promise.resolve(vapi.stop())
+          .catch(() => {})
+          .finally(() => {
+            teardownPromiseRef.current = null;
+            isSettlingRef.current = false;
+          });
+      }
     }
   };
 
