@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@sentry/node": "^11.23.0",
+    "@clerk/backend": "^2.6.1",
     "convex": "1.25.4"
   }
 }
