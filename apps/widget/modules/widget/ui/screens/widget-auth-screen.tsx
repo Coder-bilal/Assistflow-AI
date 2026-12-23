@@ -22,11 +22,9 @@ const formSchema = z.object({
   email: z.string().email("Invalid email address"),
 });
 
-// Temporary test organizationId, before we add state management
-const organizationId = "123";
-
 export const WidgetAuthScreen = () => {
   const setScreen = useSetAtom(screenAtom);
+
   const organizationId = useAtomValue(organizationIdAtom);
   const setContactSessionId = useSetAtom(
     contactSessionIdAtomFamily(organizationId || "")
