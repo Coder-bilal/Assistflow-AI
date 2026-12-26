@@ -6,6 +6,7 @@ import {
   SidebarTrigger,
 } from "@workspace/ui/components/sidebar";
 import { SIDEBAR_COOKIE_NAME } from "@workspace/ui/components/sidebar-constants";
+import { Provider } from "jotai";
 import { cookies } from "next/headers";
 
 export const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {
@@ -15,15 +16,17 @@ export const DashboardLayout = async ({ children }: { children: React.ReactNode 
   return (
     <AuthGuard>
       <OrganizationGuard>
-        <SidebarProvider defaultOpen={defaultOpen}>
-          <DashboardSidebar />
-          <main className="flex flex-1 flex-col">
-            <header className="flex h-12 items-center px-2 md:hidden">
-              <SidebarTrigger />
-            </header>
-            {children}
-          </main>
-        </SidebarProvider>
+        <Provider>
+          <SidebarProvider defaultOpen={defaultOpen}>
+            <DashboardSidebar />
+            <main className="flex flex-1 flex-col">
+              <header className="flex h-12 items-center px-2 md:hidden">
+                <SidebarTrigger />
+              </header>
+              {children}
+            </main>
+          </SidebarProvider>
+        </Provider>
       </OrganizationGuard>
     </AuthGuard>
   );
