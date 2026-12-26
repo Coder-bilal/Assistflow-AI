@@ -44,6 +44,15 @@ importers:
       convex:
         specifier: 1.25.4
         version: 1.25.4(@clerk/clerk-react@5.61.12(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)
+      countries-and-timezones:
+        specifier: ^3.8.0
+        version: 3.13.0
+      date-fns:
+        specifier: ^4.1.0
+        version: 4.4.0
+      jotai:
+        specifier: ^2.12.5
+        version: 2.20.3(@types/react@19.0.10)(react@19.0.0)
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.0.0)
@@ -3132,6 +3141,10 @@ packages:
 
   core-js-pure@3.40.0:
     resolution: {integrity: sha512-AtDzVIgRrmRKQai62yuSIN5vNiQjcJakJb4fbhVw3ehxx7Lohphvw9SGNWKhLFqSxC4ilD0g/L1huAYFQU3Q6A==}
+
+  countries-and-timezones@3.13.0:
+    resolution: {integrity: sha512-UuI5HJQXDCCb0tyKKz6kLmPhQtek9C9Wqemp1IvagIWwqW1pnX6/Miel5JvkJooKtdpTLZD459NKI9g9S5qgeQ==}
+    engines: {node: '>=8.x', npm: '>=5.x'}
 
   create-require@1.1.1:
     resolution: {integrity: sha512-dcKFX3jn0MpIaXjisoRvexIJVEKzaq7z2rZKxf+MSr9TkdmHmsU4m2lcLojrj/FHl8mk5VxMmYA+ftRkP/3oKQ==}
@@ -7877,6 +7890,8 @@ snapshots:
       react: 19.0.0
 
   core-js-pure@3.40.0: {}
+
+  countries-and-timezones@3.13.0: {}
 
   create-require@1.1.1: {}
 
