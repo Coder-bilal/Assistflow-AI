@@ -2,6 +2,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ["@workspace/ui"],
+  devIndicators: false,
 }
 
 export default withSentryConfig(nextConfig, {
